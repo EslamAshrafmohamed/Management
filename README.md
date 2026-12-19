@@ -1,71 +1,87 @@
-# فهرس الوثائق والمخططات
+# نظام حجز مواعيد (Campus Booking System)
 
-هذا المجلد يجمع مخرجات النمذجة التي تشرح نظام حجز مواعيد الحرم الجامعي (مكتبة / عيادة)، ويربطها بتطبيق MVP في `src/`.
+مشروع جامعي بسيط يوضح ربط **نمذجة الأعمال (BPMN/EPC/EA)** بتطبيق ويب صغير (MVP).
 
-كل مجلد فرعي يحتوي على `README.md` يوضح مصدر المخطط، خطوات التوليد أو التصدير، وكيفية إعادة الرسم عند الحاجة. الملفات أدناه هي **المخرجات المتوقعة** لكل أداة؛ وجود الملف المصدر بجانب الصورة يسمح بتعديل المخطط لاحقًا.
+الفكرة: طالب يحجز موعد/مورد (مكتبة جامعية أو عيادة)، الموظف يراجع الطلب، والنظام يؤكد أو يرفض الحجز.
 
-## نظرة عامة
+## هيكل المشروع
 
-| المجلد | الأداة | المنظور | المخرجات |
-|---|---|---|---|
-| [`bizagi/`](bizagi/README.md) | Bizagi Modeler | تدفق العملية (BPMN) | `booking-process.bpmn`, `booking-process.png` |
-| [`aris/`](aris/README.md) | ARIS | المنظور التنظيمي (Value Chain / EPC) | `value-chain.*`, `booking-epc.*` |
-| [`ea/`](ea/README.md) | Enterprise Architect | البنية والتصميم (UML) | `use-case.*`, `class-diagram.*`, `component-diagram.*` |
-| [`lucidchart/`](lucidchart/README.md) | Lucidchart | البيانات والتسلسل | `erd.*`, `sequence-booking.*` |
-| [`visio/`](visio/README.md) | Microsoft Visio | النشر والشبكة | `deployment-mvp.*`, `deployment-future.*` |
+```text
+booking-system-ea/
+├── README.md
+├── docs/
+│   ├── bizagi/        # BPMN (عملية الحجز) - ملفات ولقطات
+│   ├── aris/          # EPC / Value Chain (المنظور التنظيمي)
+│   ├── ea/            # UML/Architecture (Use Case, Class, Component)
+│   ├── lucidchart/    # ERD / Sequence Diagram
+│   └── visio/         # Deployment / Network Diagram
+└── src/
+    ├── index.html     # واجهة المستخدم
+    ├── styles.css     # التنسيق
+    ├── app.js         # منطق الحجز (حفظ/عرض/تأكيد/إلغاء)
+    └── data.json      # بيانات أولية نموذجية
+```
 
-## 1) Bizagi — عملية الحجز (BPMN)
+## ربط الرسومات بالكود (Traceability)
 
-- المصدر: [`bizagi/booking-process.bpmn`](bizagi/booking-process.bpmn)
-- التصدير للعرض: [`bizagi/booking-process.png`](bizagi/booking-process.png)
-- المحتوى: Pool واحد بثلاثة مسارات (طالب، موظف، نظام)، بداية بطلب الحجز، بوابة "الموعد متاح؟"، ونهايتان (مؤكد / مرفوض).
-- الربط بالكود: إنشاء الطلب وحالات `pending / confirmed / rejected` في `src/booking-core.js` و`src/app.js`.
+| الأداة | المخطط | ما يمثله في النظام |
+|---|---|---|
+| Bizagi | BPMN: حجز موعد (Lanes: طالب، موظف، نظام) | تدفق `app.js`: إنشاء طلب → مراجعة الحالة → تأكيد/رفض |
+| ARIS | EPC / Value Chain | ربط العملية بالأقسام (الطالب/الموظف) والبيانات (سجل الحجوزات) |
+| Enterprise Architect | Use Case + Component/Class | حالات الاستخدام (حجز، عرض، إلغاء) ومكونات `UI -> Booking Logic -> Storage` |
+| Lucidchart | ERD / Sequence | كيان الحجز `Booking` وتسلسل طلب الحجز من الواجهة للتخزين |
+| Visio | Deployment/Network | نشر مبسط: متصفح المستخدم ↔ صفحة ويب ↔ LocalStorage (كنموذج أولي) |
 
-## 2) ARIS — المنظور التنظيمي
+## النموذج الأولي (MVP)
 
-- سلسلة القيمة: [`aris/value-chain.png`](aris/value-chain.png) — الملف المصدر القابل للتعديل في المجلد نفسه.
-- مخطط EPC: [`aris/booking-epc.png`](aris/booking-epc.png) — الملف المصدر القابل للتعديل في المجلد نفسه.
-- المحتوى: ربط الأنشطة (استقبال الطلب، فحص التوفر، الاعتماد، المتابعة) بالمسؤولين والبيانات (سجل الحجوزات).
-- الربط بالكود: نفس تسلسل الخطوات الذي تنفذه واجهة الحجز ومنطقها.
+الواجهة في `src/` تدعم:
+- إنشاء حجز (الاسم، الرقم الجامعي، النوع، التاريخ/الوقت).
+- عرض قائمة الحجوزات.
+- تغيير الحالة: **مؤكد / مرفوض / قيد المراجعة**.
+- حذف حجز.
+- حفظ البيانات محليًا في `localStorage` (مع بيانات أولية من `data.json` كنموذج).
 
-## 3) Enterprise Architect — UML والبنية
+## التشغيل محليًا
 
-- حالات الاستخدام: [`ea/use-case.png`](ea/use-case.png)
-- مخطط الأصناف: [`ea/class-diagram.png`](ea/class-diagram.png)
-- مخطط المكونات: [`ea/component-diagram.png`](ea/component-diagram.png)
-- المحتوى: الفاعلان Student و Staff، الكيان `Booking`، ومكونات `UI → Booking Logic → Storage`.
-- الربط بالكود: المكونات تقابل ملفات `src/` مباشرة، و`Booking` يقابل حقول `data.json`.
+1. افتح المجلد في VS Code.
+2. شغّل `src/index.html` مباشرة في المتصفح، أو استخدم امتداد Live Server.
+3. جرّب إضافة حجز وتغيير حالته.
 
-## 4) Lucidchart — ERD وتسلسل الحجز
+> ملاحظة: النموذج يستخدم `localStorage` للتبسيط. يمكن لاحقًا استبداله بـ API وقاعدة بيانات حقيقية بنفس نموذج البيانات.
 
-- مخطط الكيانات: [`lucidchart/erd.png`](lucidchart/erd.png)
-- مخطط التسلسل: [`lucidchart/sequence-booking.png`](lucidchart/sequence-booking.png)
-- المحتوى: جدول `Booking` بمفاتيحه وحقوله، وتسلسل الإرسال من الواجهة إلى التخزين ثم تحديث الحالة.
-- الربط بالكود: الحقول تطابق `data.json`، والتسلسل يطابق أحداث النموذج وأزرار تغيير الحالة.
+## إدارة النسخ (Git/GitHub)
 
-## 5) Visio — النشر
+مقترح لرفع المشروع:
 
-- نشر MVP: [`visio/deployment-mvp.png`](visio/deployment-mvp.png)
-- نشر مستقبلي: [`visio/deployment-future.png`](visio/deployment-future.png)
-- المحتوى: متصفح المستخدم ↔ استضافة ملفات ثابتة ↔ `localStorage` في MVP، ثم إضافة API وقاعدة بيانات في النسخة الموسعة.
-- الربط بالكود: يفسر لماذا لا يحتاج MVP إلى خادم خلفي.
+```bash
+git init
+git add .
+git commit -m "Initial project structure and booking MVP"
+git branch -M main
+git remote add origin <YOUR_REPO_URL>
+git push -u origin main
+```
 
-## التتبع (Traceability)
+اقتراح Commits منظمة:
+- `docs: add BPMN/ARIS/EA/Lucidchart/Visio artifacts`
+- `feat: add booking MVP (HTML/CSS/JS)`
+- `docs: update README with diagram-to-code mapping`
 
-جدول التتبع الرئيسي موجود في [`README.md`](../README.md#ربط-الرسومات-بالكود). عند تغيير أي سلوك في الحجز، حدّث الجدول والمخطط المتأثر معًا حتى تبقى الوثائق مطابقة للكود.
+## بيانات الحجز (نموذج)
 
-## طرق العرض السريعة
+```json
+{
+  "id": "B-001",
+  "name": "Student Name",
+  "studentId": "2026001",
+  "service": "Library Study Room",
+  "date": "2026-12-20",
+  "time": "10:00",
+  "status": "pending"
+}
+```
 
-| الامتداد | طريقة الفتح |
-|---|---|
-| `.bpmn` | Bizagi Modeler أو أي محرر BPMN 2.0 |
-| `.drawio` | [diagrams.net](https://app.diagrams.net) |
-| `.puml` | PlantUML (امتداد VS Code أو الخادم) |
-| `.mmd` | Mermaid Live Editor أو امتداد Mermaid في VS Code |
-| `.png` / `.pdf` | أي عارض صور أو PDF |
+## الهدف الأكاديمي
 
-## قواعد التحديث
-
-- أبقِ اسم الملف المصدر واسم التصدير متطابقين (`booking-process.bpmn` ↔ `booking-process.png`).
-- صدّر الصور بدقة كافية للقراءة داخل تقرير المشروع.
-- لا تضع بيانات شخصية حقيقية في أمثلة المخططات؛ استخدم بيانات وهمية.
+إظهار فهم كامل لدورة بسيطة:
+**تحليل العملية → نمذجة → تصميم معماري → تنفيذ MVP → توثيق وتتبع على GitHub**.

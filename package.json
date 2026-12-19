@@ -1,0 +1,15 @@
+{
+  "name": "campus-booking-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Campus Library / Clinic booking system MVP with BPMN, ARIS, UML and deployment documentation (Arabic RTL).",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/booking-core.test.js",
+    "check": "node --check src/booking-core.js && node --check src/app.js",
+    "verify": "npm run check && npm test"
+  }
+}

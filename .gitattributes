@@ -1,0 +1,21 @@
+# Normalize all text files to LF in the repository
+* text=auto eol=lf
+
+# Binary assets (never diff or normalize)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.vsdx binary
+*.vsd binary
+*.qea binary
+*.zip binary
+
+# Diagram / model sources are plain text and should stay LF
+*.bpmn text eol=lf
+*.drawio text eol=lf
+*.puml text eol=lf
+*.mmd text eol=lf
+*.epc text eol=lf
