@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام حجز المواعيد</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-bg"></div>
+    <main class="app">
+      <header class="hero card">
+        <p class="eyebrow">مشروع نمذجة نظم + MVP</p>
+        <h1>نظام حجز مواعيد المكتبة / العيادة</h1>
+        <p class="subtitle">
+          نموذج أولي بسيط يطبق عملية الحجز: <strong>إنشاء طلب</strong> ثم
+          <strong>مراجعة الحالة</strong> (قيد المراجعة / مؤكد / مرفوض).
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-label">إجمالي الحجوزات</span>
+            <strong id="stat-total">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">قيد المراجعة</span>
+            <strong id="stat-pending">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">مؤكد</span>
+            <strong id="stat-confirmed">0</strong>
+          </div>
+          <div class="stat stat-rejected">
+            <span class="stat-label">مرفوض</span>
+            <strong id="stat-rejected">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <p id="storage-warning" class="alert" role="alert" hidden>
+        تعذر حفظ البيانات في متصفحك (قد يكون التخزين محظورًا أو ممتلئًا). ستبقى التغييرات مؤقتة حتى إغلاق الصفحة.
+      </p>
+
+      <section class="grid">
+        <section class="card">
+          <div class="section-head">
+            <h2>إنشاء حجز جديد</h2>
+            <p>يمثل خطوة "إدخال بيانات الحجز" في BPMN.</p>
+          </div>
+
+          <form id="booking-form" class="form" novalidate>
+            <label>
+              اسم الطالب
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                minlength="2"
+                maxlength="60"
+                autocomplete="name"
+                placeholder="مثال: أحمد محمد"
+              />
+            </label>
+
+            <label>
+              الرقم الجامعي
+              <input
+                id="studentId"
+                name="studentId"
+                type="text"
+                required
+                maxlength="20"
+                autocomplete="off"
+                placeholder="مثال: 2026001"
+                aria-describedby="studentId-hint"
+              />
+              <span id="studentId-hint" class="hint">
+                من 4 إلى 20 رمزًا: أرقام أو حروف إنجليزية أو شرطة (-).
+              </span>
+            </label>
+
+            <label>
+              نوع الخدمة
+              <select id="service" name="service" required>
+                <!-- تُملأ الخيارات من BookingCore.SERVICES عبر app.js -->
+              </select>
+            </label>
+
+            <div class="row">
+              <label>
+                التاريخ
+                <input id="date" name="date" type="date" required />
+              </label>
+              <label>
+                الوقت
+                <input id="time" name="time" type="time" required min="08:00" max="18:00" />
+              </label>
+            </div>
+            <p class="hint">
+              أوقات الدوام المتاحة للحجز: من 08:00 صباحًا حتى 18:00 مساءً، ولا يمكن حجز موعد في وقت سابق.
+            </p>
+
+            <label>
+              ملاحظة (اختياري)
+              <textarea
+                id="note"
+                name="note"
+                rows="3"
+                maxlength="300"
+                placeholder="أي تفاصيل إضافية (حتى 300 حرف)"
+              ></textarea>
+            </label>
+
+            <p id="form-message" class="message" aria-live="polite"></p>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary">إضافة الحجز</button>
+              <button type="button" id="reset-data" class="btn btn-ghost">إعادة ضبط البيانات</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-head list-head">
+            <div>
+              <h2>قائمة الحجوزات</h2>
+              <p>
+                تمثل سجل الطلبات لدى الموظف/النظام. تغيير الحالة إجراء خاص بجهة الموظف في هذا النموذج.
+              </p>
+            </div>
+            <div class="filters">
+              <div class="filter-field">
+                <label class="filter-label" for="search">بحث</label>
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="الاسم أو الرقم الجامعي أو رقم الحجز"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="filter-field">
+                <label class="filter-label" for="status-filter">تصفية الحالة</label>
+                <select id="status-filter">
+                  <option value="all">الكل</option>
+                  <option value="pending">قيد المراجعة</option>
+                  <option value="confirmed">مؤكد</option>
+                  <option value="rejected">مرفوض</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>الطالب</th>
+                  <th>الخدمة</th>
+                  <th>الموعد</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-body">
+                <!-- rows rendered by app.js -->
+              </tbody>
+            </table>
+            <p id="empty-state" class="empty-state" hidden>لا توجد حجوزات.</p>
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <p>
+          التخزين: <code>localStorage</code> (MVP) — يمكن استبداله لاحقًا بـ API + Database بنفس نموذج البيانات.
+        </p>
+      </footer>
+    </main>
+
+    <!-- ترتيب التحميل مهم: منطق الحجز أولًا ثم واجهة التطبيق (سكربتات عادية تعمل عبر file://) -->
+    <script src="./booking-core.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
